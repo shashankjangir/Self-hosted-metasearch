@@ -1,8 +1,8 @@
 # Research: SearXNG on Docker, and a self-built Rust metasearch engine
 
 Checked 2026-12-29 against primary sources (official docs, repo files, crates.io, live API responses).
-Star counts and "last push" come from the GitHub API that day. **Nothing was installed, run in Docker or compiled.**
-Items marked **[inference]** are my conclusions from the sources. Unverified items are collected at the end.
+Star counts and "last push" come from the GitHub API that day. This research was done before anything was installed; [GUIDE.md](GUIDE.md#10-what-was-tested) lists what has been tested since.
+Items marked **[inference]** are conclusions drawn from the sources. Unverified items are collected at the end.
 
 ---
 
@@ -228,7 +228,7 @@ Source: [abstract.py](https://github.com/searxng/searxng/blob/master/searx/searc
 - Parse errors (generic exceptions) are recorded but do **not** suspend.
 - The generic ban does not grow: `continuous_errors` is counted but not used in the calculation.
 - The docs page shows older numbers (CAPTCHA 86400, 429 3600). The table uses the live `settings.yml`.
-- SearXNG's HTTP client is now `curl_cffi`, impersonating Chrome by default. That shows how hard scraping has become.
+- SearXNG's HTTP client is now `curl_cffi`, impersonating Chrome by default.
 
 ---
 
@@ -419,7 +419,7 @@ Source: https://docs.docker.com/desktop/setup/install/windows-install/ and https
 - **Search engine:** a service that crawls the web and answers queries from its own index (Google, Brave Search, Stract).
 - **Metasearch engine:** a service with no web index of its own that forwards a query to several engines, then merges and ranks the answers (SearXNG).
 
-The CV item describes a **metasearch engine**; "Browser Integration" means adding it to a browser as a search provider. Building that is a realistic Rust learning project. Building a browser is a different, far larger one.
+This project is a metasearch engine, added to a browser as a search provider. That is a realistic Rust learning project. Building a browser is far larger.
 
 **If a real browser is the goal:** [Servo](https://github.com/servo/servo) is a web rendering engine in Rust (39,250 stars, MPL-2.0, active). Its README still calls it a prototype, and it is embeddable through the `servo` crate (0.9.0, December 2026). It has a strict "No AI" contribution policy.
 
@@ -429,7 +429,7 @@ The CV item describes a **metasearch engine**; "Browser Integration" means addin
 
 ## Not verified
 
-1. The Compose stack was not started, and no Rust code or dependency block was compiled.
+1. The dependency block in section 5 was not compiled.
 2. `docker compose` with the `:Z` volume flag and file ownership on Windows bind mounts was not tested.
 3. Firefox's exact menu steps: Mozilla's help site blocked automated fetching.
 4. Docker Desktop support on Windows 11 Home: Docker's page is inconsistent (section 6).

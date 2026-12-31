@@ -1,6 +1,6 @@
 # Build your own metasearch engine in Rust
 
-Checked on 2026-12-29. Sources for every fact are in [research.md](research.md).
+Facts checked on 2026-12-29; sources are in [research.md](research.md). Setup steps updated on 2026-12-31.
 
 ## 1. What you are building
 
@@ -10,11 +10,11 @@ Checked on 2026-12-29. Sources for every fact are in [research.md](research.md).
 | Search engine | Crawls the web and searches its own index | Google, Brave Search |
 | **Metasearch engine** | Has no index. Sends your query to several engines, then merges the answers | **SearXNG** |
 
-Your CV line describes a **metasearch engine**. "Browser integration" means adding it to a browser as a search provider. This guide builds that, not a browser. (For a real browser in Rust, look at [Tauri](https://github.com/tauri-apps/tauri) for a shell around an existing engine, or [Servo](https://github.com/servo/servo) for an engine.)
+This guide builds a metasearch engine and adds it to your browser as a search provider. (For a browser written in Rust, look at [Tauri](https://github.com/tauri-apps/tauri) for a shell around an existing engine, or [Servo](https://github.com/servo/servo) for an engine.)
 
 ## 2. The open-source projects
 
-**The one on your CV: [searxng/searxng](https://github.com/searxng/searxng)** (Python, AGPL-3.0, about 41,000 stars, active).
+The one to run first is [searxng/searxng](https://github.com/searxng/searxng) (Python, AGPL-3.0, about 41,000 stars, active).
 
 Many tutorials use `searxng/searxng-docker`. That repository is **archived**; the Compose file now lives in the main repository.
 
@@ -27,13 +27,13 @@ Rust projects to read:
 | [websurfx](https://github.com/neon-mmd/websurfx) | Full product with caching and themes | Large |
 | [RustXNG](https://github.com/RustXNG/RustXNG) | Most starred Rust one found | Very large; read last |
 
-Build your own version first (section 5), then read these. They make much more sense in that order.
+Read these after you build your own version (section 5). They are easier to follow then.
 
 ## 3. Set up your machine
 
-On your PC, WSL (Linux inside Windows) currently fails with `Class not registered`, and Rust and Docker were not found. The plan is to do **everything inside Ubuntu on WSL**. That matches the "Linux" on your CV and avoids installing Visual Studio's build tools.
+Everything runs inside Ubuntu on WSL (Linux inside Windows), which avoids installing Visual Studio's build tools.
 
-**3.1 Repair WSL.** There is no official fix for this error; reinstalling WSL is the most commonly reported one. In PowerShell **as administrator**:
+**3.1 Install or repair WSL.** On this project's PC, WSL failed with `Class not registered`. Microsoft has no official fix for that error, but reinstalling WSL 3.0.5 cleared it. In PowerShell **as administrator**:
 
 ```powershell
 winget install --id Microsoft.WSL -e
@@ -45,7 +45,9 @@ Restart Windows, then in an administrator PowerShell again:
 wsl --install -d Ubuntu
 ```
 
-If the error is still there, install `wsl.<version>.x64.msi` from the [WSL releases page](https://github.com/microsoft/WSL/releases/latest) and restart.
+If `winget` times out (`0x80072ee2`) or the error is still there, install `wsl.<version>.x64.msi` from the [WSL releases page](https://github.com/microsoft/WSL/releases/latest) and restart. The MSI is what worked here.
+
+If `wsl -l -v` then lists no distributions, run the Ubuntu command again.
 
 **3.2 Install Docker Engine.** Run in the Ubuntu terminal, from [Docker's Ubuntu page](https://docs.docker.com/engine/install/ubuntu/):
 
@@ -68,7 +70,7 @@ sudo apt install docker-ce docker-ce-cli containerd.io docker-buildx-plugin dock
 sudo usermod -aG docker $USER
 ```
 
-Close and reopen Ubuntu, then check with `docker run hello-world`.
+Run `wsl --shutdown` in PowerShell and reopen Ubuntu so the new group applies, then check with `docker run hello-world`.
 
 **3.3 Install Rust** in Ubuntu, using the command from [rustup.rs](https://rustup.rs):
 
@@ -81,7 +83,7 @@ Keep the code in your Linux home folder (`~/metasearch`), not under `/mnt/d`: bu
 
 ## 4. Run SearXNG first
 
-This makes your CV line true, and gives you a reference to compare your own engine with.
+SearXNG gives you a working search engine now, and something to compare your own with later.
 
 ```bash
 mkdir -p ~/searxng/core-config && cd ~/searxng
@@ -118,7 +120,9 @@ A `403` means JSON is still off.
 http://localhost:8080/search?q=%s
 ```
 
-**Be ready to explain in an interview:**
+SearXNG can't run while Ubuntu is closed, so open Ubuntu after restarting the PC.
+
+**Worth understanding:**
 
 - What the two services do. `core` is SearXNG. `valkey` is a store used by the rate limiter, which is off by default.
 - Why results sometimes go missing: an engine that answers 403 or 429 is suspended for 180 seconds, and one that shows a CAPTCHA for an hour.
@@ -137,7 +141,7 @@ browser -> axum route -> ask all engines at once -> parse each -> merge + score 
            main.rs       search.rs                  engines.rs    rank.rs         page.rs
 ```
 
-The most useful idea to copy from SearXNG is that **an engine never touches the network**. It has two plain functions: *query to URL* and *response body to results*. So you can test every engine offline, with saved text.
+In SearXNG, an engine never touches the network, and this design copies that. Each engine has two plain functions: *query to URL* and *response body to results*. So you can test every engine offline, with saved text.
 
 ### 5.3 Create the project
 
@@ -706,9 +710,9 @@ services:
 
 Put `target` in a `.dockerignore` file, then run `docker compose up -d --build`. Keep the `127.0.0.1:` prefix. A public instance would spend your API limits on strangers and needs rate limiting and HTTPS first.
 
-## 8. Your CV
+## 8. Describing the project
 
-Do section 4 before you send the CV, so you can answer questions about it. Once section 5 runs, you can honestly add something like:
+Once section 5 runs and section 7 is done, this describes the project:
 
 > Built a metasearch engine in Rust (axum, tokio) that queries multiple APIs concurrently, removes duplicates and ranks results by cross-engine agreement; packaged with Docker Compose.
 
@@ -727,5 +731,5 @@ Read a skill's `SKILL.md` before installing it.
 
 ## 10. What was tested
 
-- **Tested:** `engines.rs`, `rank.rs`, `search.rs` and `page.rs` compile on Rust 1.101.0 with no linter warnings, and all 8 unit tests pass. The three parsers also read real API responses fetched on 2026-12-29.
-- **Not tested:** `main.rs` (follows axum 0.8.9's official examples), live searches from the running program, the Docker files in section 7, the SearXNG containers, and the WSL repair. None could run on this PC as it is now.
+- **Tested:** the WSL, Docker, Rust and SearXNG steps, on Windows 11 with Ubuntu 26.04.1. All five Rust files compile on Rust 1.101.0 and the 8 unit tests pass. The three parsers also read real API responses fetched on 2026-12-29. A live search for "tokio" from the running program returned 10 results from each of the three sources.
+- **Not tested:** the Docker files in section 7.
